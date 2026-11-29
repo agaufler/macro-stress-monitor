@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Market Divergence Dashboard — Data Fetcher
-Pulls: S&P 500, XLE, UMich Sentiment, WTI Crude, Treasuries, Debt, JPY, M2, HY Spread, TIC
+Pulls: S&P 500, XLE, UMich Sentiment, WTI Crude, Brent Crude, Treasuries, Debt, JPY, M2, HY Spread, TIC
 All free, no API key required. Runs locally and on GitHub Actions.
 """
 
@@ -101,6 +101,7 @@ print(f"  {len(xle)} months")
 print("Fetching FRED series...")
 umich   = fred("UMCSENT");   time.sleep(0.3)
 wti_d   = fred("DCOILWTICO"); time.sleep(0.3)
+brent_d = fred("DCOILBRENTEU"); time.sleep(0.3)
 dgs3mo  = fred("DGS3MO");    time.sleep(0.3)
 dgs2    = fred("DGS2");      time.sleep(0.3)
 dgs10   = fred("DGS10");     time.sleep(0.3)
@@ -123,6 +124,7 @@ except Exception as e:
     tic = {"dates": [], "holdings": {}, "snapshot": {}}
 
 wti = to_monthly(wti_d)
+brent = to_monthly(brent_d)
 debt_all = [{"date": d["date"], "value": round(d["value"]/1e6, 3)} for d in fred("GFDEBTN") if d["value"]]
 
 out = {
@@ -132,6 +134,7 @@ out = {
         "xle": xle,     "xle_idx":   norm(xle),
         "umich": umich, "umich_idx": norm(umich),
         "wti": wti,     "wti_idx":   norm(wti),
+        "brent": brent, "brent_idx": norm(brent),
         "dgs3mo": to_monthly(dgs3mo),
         "dgs2":   to_monthly(dgs2),
         "dgs10":  to_monthly(dgs10),
@@ -161,4 +164,4 @@ path = os.path.join(OUT_DIR, "market_divergence.json")
 with open(path, "w") as f:
     json.dump(out, f)
 print(f"\nSaved {path}")
-print(f"SP500:{len(sp500)} XLE:{len(xle)} UMich:{len(umich)} WTI:{len(wti)} JPY:{len(to_monthly(jpy))} HY:{len(to_monthly(hy))}")
+print(f"SP500:{len(sp500)} XLE:{len(xle)} UMich:{len(umich)} WTI:{len(wti)} Brent:{len(brent)} JPY:{len(to_monthly(jpy))} HY:{len(to_monthly(hy))}")
